@@ -1,0 +1,58 @@
+table fact_prices
+	lineageTag: 4035e087-bb3f-4fd7-bc91-b3d1c24dd91f
+
+	column date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fcb5f9a9-478f-4e39-9d89-a1798b813a54
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_id
+		dataType: int64
+		formatString: 0
+		lineageTag: a2b7d781-066b-43a0-8ed1-923bf8a206c2
+		summarizeBy: none
+		sourceColumn: market_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column commodity_key
+		dataType: string
+		lineageTag: 19a56090-874e-4efc-baa0-fc142dca62f9
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_kes
+		dataType: double
+		formatString: #,0
+		lineageTag: 4af12f74-b1fb-452e-9238-bc6e70441ca5
+		summarizeBy: sum
+		sourceColumn: price_kes
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_kes_per_kg
+		dataType: double
+		formatString: #,0.0
+		lineageTag: a0c8dad5-a5bb-4b46-92b6-e123b380b39d
+		summarizeBy: sum
+		sourceColumn: price_kes_per_kg
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_prices = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_prices.csv"), [Delimiter = ",", Columns = 5, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"date", type date}, {"market_id", Int64.Type}, {"commodity_key", type text}, {"price_kes", type number}, {"price_kes_per_kg", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

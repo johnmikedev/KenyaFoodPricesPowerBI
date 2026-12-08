@@ -1,0 +1,70 @@
+table Calendar
+	lineageTag: cdeedc11-05e3-4177-9232-0cfee97c1107
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isNameInferred
+		formatString: Long Date
+		lineageTag: 8e93f6af-63ee-460f-b0ff-536b26374223
+		summarizeBy: none
+		sourceColumn: [Date]
+		isKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		isNameInferred
+		formatString: 0
+		lineageTag: 75db4591-fdc5-4b0d-ac3a-5c732f90ed4b
+		summarizeBy: none
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month number'
+		dataType: int64
+		isNameInferred
+		formatString: 0
+		lineageTag: 7e8e8ff7-72fb-42dd-a56e-3daebfba87ba
+		summarizeBy: none
+		sourceColumn: [Month number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		isNameInferred
+		lineageTag: d7ae842e-8161-41a9-908d-a53383d9661c
+		summarizeBy: none
+		sourceColumn: [Month]
+		sortByColumn: 'Month number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month and year'
+		dataType: string
+		isNameInferred
+		lineageTag: 07e940ed-37dc-4840-9f33-a4bd739c9272
+		summarizeBy: none
+		sourceColumn: [Month and year]
+		sortByColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month start'
+		dataType: dateTime
+		isNameInferred
+		formatString: mmm yyyy
+		lineageTag: 3d9d0bef-574c-41e9-96e5-dae8751c0c68
+		summarizeBy: none
+		sourceColumn: [Month start]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = calculated
+		mode: import
+		source = ADDCOLUMNS ( FILTER ( CALENDAR ( DATE ( 2021, 1, 15 ), DATE ( 2026, 12, 15 ) ), DAY ( [Date] ) = 15 ), "Year", YEAR ( [Date] ), "Month number", MONTH ( [Date] ), "Month", FORMAT ( [Date], "mmm" ), "Month and year", FORMAT ( [Date], "mmm yyyy" ), "Month start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ) )
+
+	annotation PBI_Id = 038e8f8b20d04e78a069e6481acc44ba

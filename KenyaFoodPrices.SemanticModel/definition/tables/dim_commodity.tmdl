@@ -1,0 +1,55 @@
+table dim_commodity
+	lineageTag: ab143b2e-475d-452a-a579-a31ab439f58e
+
+	column commodity_key
+		dataType: string
+		lineageTag: 255981bc-7629-4311-a705-643ba5dc2e0d
+		summarizeBy: none
+		sourceColumn: commodity_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column commodity
+		dataType: string
+		lineageTag: 8d1f49c9-e7ce-463c-8fde-cf36558e738f
+		summarizeBy: none
+		sourceColumn: commodity
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 5c455ce1-df11-4822-b4de-749eabb5e33c
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit
+		dataType: string
+		lineageTag: c1c72974-1fc7-482c-b749-1aea5ab15e6b
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column kg_per_unit
+		dataType: double
+		formatString: 0
+		lineageTag: 5b8fafe2-2024-4c22-a2f9-cb2a5a6f7dcc
+		summarizeBy: none
+		sourceColumn: kg_per_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_commodity = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_commodity.csv"), [Delimiter = ",", Columns = 5, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"commodity_key", type text}, {"commodity", type text}, {"category", type text}, {"unit", type text}, {"kg_per_unit", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

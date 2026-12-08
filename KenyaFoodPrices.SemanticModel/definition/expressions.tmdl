@@ -1,0 +1,5 @@
+expression DataFolder = "C:\kenya-food-prices-powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7a2d7bb3-9666-40e9-837e-76427b26e54a
+
+	annotation PBI_ResultType = Text
+

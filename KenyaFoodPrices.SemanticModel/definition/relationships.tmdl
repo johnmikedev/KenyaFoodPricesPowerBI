@@ -1,0 +1,11 @@
+relationship 6384c210-9559-4dae-b51a-c79d958e699d
+	fromColumn: fact_prices.market_id
+	toColumn: dim_market.market_id
+
+relationship e5104ca8-6f8f-499d-9a98-1115c69020aa
+	fromColumn: fact_prices.commodity_key
+	toColumn: dim_commodity.commodity_key
+
+relationship 8a836b9c-fa77-4b16-85e7-9fafca8be769
+	fromColumn: fact_prices.date
+	toColumn: Calendar.Date

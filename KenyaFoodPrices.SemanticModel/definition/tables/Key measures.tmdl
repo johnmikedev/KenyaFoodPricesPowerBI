@@ -1,0 +1,109 @@
+table 'Key measures'
+	lineageTag: dfb8c3d7-a236-4a3b-ba19-06ac643a281c
+
+	/// Average wholesale price per kg, KES, across the markets and months in view.
+	measure 'Avg price per kg' = AVERAGE ( fact_prices[price_kes_per_kg] )
+		formatString: #,0.0
+		lineageTag: ef86ddf0-5d06-4c2b-94a7-ac85d33e6e54
+
+	/// Average wholesale price for the trading unit (bag, crate or net), KES.
+	measure 'Avg price per unit' = AVERAGE ( fact_prices[price_kes] )
+		formatString: #,0
+		lineageTag: e3aa83e3-4832-4b71-a90f-ef7e51079c90
+
+	/// Number of market-month prices in view.
+	measure 'Price records' = COUNTROWS ( fact_prices )
+		formatString: #,0
+		lineageTag: 8c97a8cf-ab1a-495a-9d57-093b18283c76
+
+	/// Markets with at least one price in view.
+	measure 'Markets reporting' = DISTINCTCOUNT ( fact_prices[market_id] )
+		formatString: 0
+		lineageTag: bfd17d4b-98a2-475b-ac46-95a9d5297cf8
+
+	/// Most recent month with a price in view.
+	measure 'Latest month' = MAX ( fact_prices[date] )
+		formatString: mmm yyyy
+		lineageTag: 776c4895-0718-4e42-8038-1c60e520f90f
+
+	/// Average price per kg in the latest month in view.
+	measure 'Price per kg latest month' =
+			VAR lastMonth = [Latest month]
+			RETURN CALCULATE ( [Avg price per kg], fact_prices[date] = lastMonth )
+		formatString: #,0.0
+		lineageTag: e175cbd4-824b-431c-b29f-bdca06b5765b
+
+	/// Average price per kg twelve months before the latest month.
+	measure 'Price per kg a year earlier' =
+			VAR lastMonth = [Latest month]
+			RETURN CALCULATE ( [Avg price per kg], fact_prices[date] = EDATE ( lastMonth, -12 ) )
+		formatString: #,0.0
+		lineageTag: 4502a6f1-4a19-4ac8-98c9-629ac5fc469b
+
+	/// Latest month against the same month a year earlier, using only markets that reported in both months.
+	measure 'Change on a year earlier' =
+			VAR lastMonth = [Latest month]
+			VAR nowMarkets = CALCULATETABLE ( VALUES ( fact_prices[market_id] ), fact_prices[date] = lastMonth )
+			VAR thenMarkets = CALCULATETABLE ( VALUES ( fact_prices[market_id] ), fact_prices[date] = EDATE ( lastMonth, -12 ) )
+			VAR bothMarkets = INTERSECT ( nowMarkets, thenMarkets )
+			VAR nowPrice = CALCULATE ( [Avg price per kg], fact_prices[date] = lastMonth, bothMarkets )
+			VAR thenPrice = CALCULATE ( [Avg price per kg], fact_prices[date] = EDATE ( lastMonth, -12 ), bothMarkets )
+			RETURN DIVIDE ( nowPrice - thenPrice, thenPrice )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 1ece0f7f-6b19-4c42-8675-d8c605995967
+
+	/// Average price per kg over the twelve months up to the latest month in view.
+	measure 'Avg price per kg last 12 months' =
+			VAR lastMonth = [Latest month]
+			RETURN CALCULATE ( [Avg price per kg], fact_prices[date] > EDATE ( lastMonth, -12 ), fact_prices[date] <= lastMonth )
+		formatString: #,0.0
+		lineageTag: 2757171a-2924-46ae-b360-a2c047cf07ed
+
+	/// Markets with a price in the latest month in view.
+	measure 'Markets reporting latest month' =
+			VAR lastMonth = [Latest month]
+			RETURN CALCULATE ( [Markets reporting], fact_prices[date] = lastMonth )
+		formatString: 0
+		lineageTag: 9b84a4db-265f-405a-8774-0e8b74bbca2c
+
+	/// How far this market's price per kg sits above or below the average of all markets, same commodity and months.
+	measure 'Price vs all markets' =
+			VAR here = [Avg price per kg]
+			VAR allMarkets = CALCULATE ( [Avg price per kg], REMOVEFILTERS ( dim_market ) )
+			RETURN IF ( NOT ISBLANK ( here ), DIVIDE ( here, allMarkets ) - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: d074c906-6311-40ac-8b1f-fae4b1c34250
+
+	/// Highest monthly average price per kg in view.
+	measure 'Highest price per kg' = MAXX ( VALUES ( Calendar[Month start] ), [Avg price per kg] )
+		formatString: #,0.0
+		lineageTag: 51e8570b-51ef-4e77-ac66-b393582c5bb4
+
+	/// Lowest monthly average price per kg in view.
+	measure 'Lowest price per kg' = MINX ( VALUES ( Calendar[Month start] ), [Avg price per kg] )
+		formatString: #,0.0
+		lineageTag: a04cd4b2-8ce9-4fcf-afd1-cada0a41d2c1
+
+	/// How many times the dearest month cost the cheapest month: a measure of how much the price swings.
+	measure 'High to low ratio' = DIVIDE ( [Highest price per kg], [Lowest price per kg] )
+		formatString: 0.0"x"
+		lineageTag: 449687f2-e4ab-41f7-b227-e5bffe4d593e
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: bd15b000-1ec8-4c50-a9bc-9155aac13f81
+		summarizeBy: none
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Key measures' = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Value = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

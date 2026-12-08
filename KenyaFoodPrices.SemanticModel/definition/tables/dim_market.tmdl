@@ -1,0 +1,67 @@
+table dim_market
+	lineageTag: 3b1723f8-4771-4f68-8f51-8048a400b821
+
+	column market_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 37ef968e-e087-4fda-b42b-0d2d39f4b02a
+		summarizeBy: none
+		sourceColumn: market_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_name
+		dataType: string
+		lineageTag: 1650faa9-dc69-48d3-8409-e3fe8e1796dd
+		summarizeBy: none
+		sourceColumn: market_name
+		dataCategory: Place
+
+		annotation SummarizationSetBy = Automatic
+
+	column county
+		dataType: string
+		lineageTag: f05ccfaf-299b-4903-91fd-198347250d94
+		summarizeBy: none
+		sourceColumn: county
+		dataCategory: County
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 6063cf20-7bdb-4771-b655-58a4876b8d4b
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: 78368905-1acb-4c9c-8b12-fdf34fcbb42a
+		summarizeBy: none
+		sourceColumn: latitude
+		dataCategory: Latitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column longitude
+		dataType: double
+		lineageTag: b5d01b09-37b2-4a78-ac61-d57a44971fc8
+		summarizeBy: none
+		sourceColumn: longitude
+		dataCategory: Longitude
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_market = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_market.csv"), [Delimiter = ",", Columns = 6, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"market_id", Int64.Type}, {"market_name", type text}, {"county", type text}, {"region", type text}, {"latitude", type number}, {"longitude", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
