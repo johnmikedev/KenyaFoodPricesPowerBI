@@ -4,7 +4,7 @@ A Power BI report on monthly wholesale prices for 12 staple foods across 22 Keny
 
 It's saved as a Power BI Project (.pbip), so the model and report are plain text files you can read and diff on GitHub.
 
-![Overview page](screenshots/1_Overview.png)
+![Overview page](screenshots/Overview.png)
 
 ## What's in it
 
@@ -14,9 +14,9 @@ Three pages:
 - **Markets.** Price per kg by market and year, filterable by region, plus a chart of how many markets reported each month.
 - **Price swings.** For each commodity, the dearest month divided by the cheapest month.
 
-![Markets page](screenshots/2_Markets.png)
+![Markets page](screenshots/Markets.png)
 
-![Price swings page](screenshots/3_Price_Swings.png)
+![Price swings page](screenshots/PriceSwings.png)
 
 ## Findings
 
@@ -51,5 +51,5 @@ RETURN IF ( NOT ISBLANK ( here ), DIVIDE ( here, allMarkets ) - 1 )
 
 1. Install Power BI Desktop (Windows).
 2. Clone this repo, or use Code > Download ZIP on GitHub and unzip it.
-3. Put the folder at `C:\Kenya_Food_Prices_PowerBI` and open `KenyaFoodPrices.pbip`. If you keep it somewhere else, go to Transform data > Edit parameters and set `DataFolder` to the `data` folder inside your copy (keep the ending `\`).
+3. Put the folder at `C:\KenyaFoodPricesPowerBI` and open `KenyaFoodPrices.pbip`. If you keep it somewhere else, go to Transform data > Edit parameters and set `DataFolder` to the `data` folder inside your copy (keep the ending `\`).
 4. Click Refresh.
